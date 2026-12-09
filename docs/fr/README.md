@@ -330,7 +330,7 @@ Par défaut, l'image recouvre les modules placés dessous. `clearUnderLogo` les 
 
 > La zone vidée correspond à l'image arrondie au module entier supérieur, plus la marge : elle est donc plus grande que l'image. Sur un contenu court, où les modules sont grands, gardez l'image à 20 % et la marge à 0 : une zone plus grande risque de ne plus être lue.
 >
-> Quand la zone vidée endommage plus de mots de code que la correction d'erreur ne peut en réparer, `generate` lève une `WriterException` au lieu de renvoyer un QrCode qu'aucun lecteur ne peut décoder. Réduisez l'image ou la marge, allongez le contenu, ou fusionnez l'image sans `clearUnderLogo`. Un code qui passe ce contrôle peut rester difficile à lire : testez-le avec les lecteurs visés.
+> Quand la zone vidée endommage plus de mots de code que la correction d'erreur ne peut en réparer, `generate` lève une `WriterException` au lieu de renvoyer un QrCode qu'aucun lecteur ne peut décoder. Remontez la correction d'erreur à `H` si vous en avez choisi une plus basse, réduisez l'image ou la marge, allongez le contenu, ou fusionnez l'image sans `clearUnderLogo`. Un code qui passe ce contrôle peut rester difficile à lire : testez-le avec les lecteurs visés.
 
 #### Fusionner une image sous forme de chaîne `(string $content, float $percentage = .2)`
 

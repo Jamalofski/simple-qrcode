@@ -1213,10 +1213,13 @@ class Generator
         $worst = max(array_map('count', $damaged ?: [[]]));
 
         if ($worst > $correctable) {
+            // Below H, raising the level is the fix that keeps the look.
+            $raise = $level->name() === 'H' ? '' : "errorCorrection('H'), ";
+
             throw new WriterException(
                 "clearUnderLogo() would make this QR code unreadable: the cleared area damages {$worst} codewords of a block, "
                 ."and error correction {$level->name()} repairs {$correctable} in a version {$version->getVersionNumber()} QR code. "
-                .'Use a smaller image or margin, a longer content, which gives smaller modules, or merge the image without clearUnderLogo().'
+                ."Use {$raise}a smaller image or margin, a longer content, which gives smaller modules, or merge the image without clearUnderLogo()."
             );
         }
     }

@@ -395,6 +395,7 @@ class PngTest extends TestCase
                     $this->fail("{$length} {$percentage} {$margin} {$format}: no exception");
                 } catch (WriterException $e) {
                     $this->assertStringContainsString('clearUnderLogo() would make this QR code unreadable', $e->getMessage());
+                    $this->assertStringNotContainsString("errorCorrection('H')", $e->getMessage());
                 }
             }
 
@@ -403,6 +404,14 @@ class PngTest extends TestCase
 
         // As many damaged codewords as H repairs in a block, 8 in version 1: the code still reads.
         $this->assertSame($text(10), $this->decode((string) $generator(.2)->clearUnderLogo(1)->generate($text(10))));
+
+        // Below H, the message suggests raising the level: at H, the same code reads.
+        try {
+            $generator(.2)->errorCorrection('L')->clearUnderLogo(1)->generate($text(10));
+            $this->fail('L: no exception');
+        } catch (WriterException $e) {
+            $this->assertStringContainsString("Use errorCorrection('H'), a smaller image", $e->getMessage());
+        }
     }
 
     public function test_clear_under_logo_keeps_the_eyes_and_the_format_and_version_information()

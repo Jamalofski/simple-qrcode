@@ -2,16 +2,19 @@
 
 Changes of `jamalofski/simple-qrcode` and, up to 4.2.0, of `simplesoftwareio/simple-qrcode`. In each version, behavior changes, which can need a change in your code, come first. Upstream links point to [SimpleSoftwareIO/simple-qrcode](https://github.com/SimpleSoftwareIO/simple-qrcode).
 
-## Unreleased
+## 4.6.0 (unreleased)
+
+No existing signature changes.
 
 ### Behavior changes
-- `clearUnderLogo()` makes `generate()` throw a `WriterException` when the cleared area damages more codewords of a block than the error correction repairs: the QR code it returned could not be decoded by any reader. This happens on short content, where the modules are large, with a large image or margin. Codes that could be read are generated as before.
-
-### Fixed
-- `SMS()` percent-encodes the message (RFC 3986): it was written as it is, so scanners cut it at `&` or `#` and misread `?`, `%` and `+`. `SMS('+48123456789', 'Kod: A&B #7?')` gave `sms:+48123456789&body=Kod: A&B #7?`, read as the message `Kod: A`; it now gives `sms:+48123456789&body=Kod%3A%20A%26B%20%237%3F`.
+- `SMS()` percent-encodes the message (RFC 3986), as `email()` and `BTC()` encode theirs: it was written as it is, so scanners cut it at `&` or `#` and misread `?`, `%` and `+`. `SMS('+48123456789', 'Kod: A&B #7?')` gave `sms:+48123456789&body=Kod: A&B #7?`; it now gives `sms:+48123456789&body=Kod%3A%20A%26B%20%237%3F`. If you encoded the message yourself, remove your encoding. Every byte other than an ASCII letter or digit and `-._~` becomes three characters: the QR code gets denser, and a long message, above all outside the Latin alphabet, can now be too long for it.
+- `clearUnderLogo()` makes `generate()` throw a `WriterException` when the cleared area damages more codewords of a block than the error correction repairs: the QR code it returned could not be decoded by any reader. This happens on short content, where the modules are large, with a large image or margin. The message gives the fixes, `errorCorrection('H')` first when the level is lower. Codes that could be read are generated as before.
 
 ### Documentation
 - The table of common prefixes shows the `sms:` format the helper writes, `sms:555-555-5555&body=...`; it showed `sms:555-555-5555:...`.
+
+### Thanks
+[pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message and the check of `clearUnderLogo()` ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2)).
 
 ## 4.5.3 (2026-11-22)
 
