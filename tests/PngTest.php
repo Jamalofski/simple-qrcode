@@ -2,6 +2,7 @@
 
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Encoder\Encoder;
+use BaconQrCode\Exception\WriterException;
 use BaconQrCode\Renderer\Eye\SquareEye;
 use BaconQrCode\Renderer\GDLibRenderer;
 use BaconQrCode\Renderer\Module\DotsModule;
@@ -347,16 +348,19 @@ class PngTest extends TestCase
         $this->assertSame($text, $this->decode($band));
     }
 
-    #[DataProvider('renderers')]
-    public function test_the_cleared_area_follows_the_pixels_of_a_tall_logo(string $class)
+    public function test_the_cleared_area_follows_the_pixels_of_a_tall_logo()
     {
         // A 1:3 logo: ImageMerge rounds its ratio to 0.33 and draws it 909 pixels high, from 45
-        // to 954, not 900. Version 1, 47.6 pixels a module: from x = 430 to 615, no module is
-        // kept, but row 0 starts above the logo and covers its top 3 pixels.
-        $generator = fn () => $this->generator($class)->format('png')->size(1000)->mergeString($this->transparentLogo(100, 300), .3);
+        // to 954, not 900. Version 1, 47.6 pixels a module: from x = 430 to 615, columns 9 to 12,
+        // no module is kept, and rows 0 and 20 overlap the logo by 3 pixels. Such a code no
+        // longer reads, so the modules are cleared without generate(), which refuses it.
+        $generator = (new Generator)->format('png')->size(1000)->mergeString($this->transparentLogo(100, 300), .3)->clearUnderLogo();
+        $qrCode = Encoder::encode('a', ErrorCorrectionLevel::H());
+        $edges = fn () => array_merge(...array_map(fn ($x) => [$qrCode->getMatrix()->get($x, 0), $qrCode->getMatrix()->get($x, 20)], range(9, 12)));
 
-        $this->assertGreaterThan(0, $this->darkPixels((string) $generator()->generate('a'), 430, 615, 45, 50));
-        $this->assertSame(0, $this->darkPixels((string) $generator()->clearUnderLogo()->generate('a'), 430, 615, 45, 955));
+        $this->assertContains(1, $edges());
+        (fn ($qrCode) => $this->clearModulesUnderLogo($qrCode))->call($generator, $qrCode);
+        $this->assertSame(array_fill(0, 8, 0), $edges());
     }
 
     #[DataProvider('renderers')]
@@ -376,6 +380,29 @@ class PngTest extends TestCase
                 $this->assertSame($text, $this->decode($png), "{$percentage}: {$text}");
             }
         }
+    }
+
+    public function test_clear_under_logo_refuses_to_make_a_code_unreadable()
+    {
+        $text = fn (int $length) => substr(str_repeat('HTTPS://EXAMPLE.COM/ABC-', 2), 0, $length);
+        $generator = fn (float $percentage, string $format = 'png') => (new Generator)->format($format)->size(500)->margin(1)->mergeString($this->transparentLogo(), $percentage);
+
+        // Versions 1 and 2: the cleared area damages more codewords of a block than H repairs.
+        foreach ([[10, .2, 2], [10, .25, 1], [20, .3, 0], [20, .2, 1]] as [$length, $percentage, $margin]) {
+            foreach (['png', 'svg'] as $format) {
+                try {
+                    $generator($percentage, $format)->clearUnderLogo($margin)->generate($text($length));
+                    $this->fail("{$length} {$percentage} {$margin} {$format}: no exception");
+                } catch (WriterException $e) {
+                    $this->assertStringContainsString('clearUnderLogo() would make this QR code unreadable', $e->getMessage());
+                }
+            }
+
+            $this->assertSame($text($length), $this->decode((string) $generator($percentage)->generate($text($length))));
+        }
+
+        // As many damaged codewords as H repairs in a block, 8 in version 1: the code still reads.
+        $this->assertSame($text(10), $this->decode((string) $generator(.2)->clearUnderLogo(1)->generate($text(10))));
     }
 
     public function test_clear_under_logo_keeps_the_eyes_and_the_format_and_version_information()
