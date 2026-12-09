@@ -73,7 +73,7 @@ class SMS implements DataTypeInterface
     }
 
     /**
-     * Builds the sms URI.
+     * Builds the sms URI. The message is percent-encoded (RFC 3986).
      *
      * @return string
      */
@@ -82,7 +82,7 @@ class SMS implements DataTypeInterface
         $sms = $this->prefix.$this->phoneNumber;
 
         if (isset($this->message)) {
-            $sms .= $this->separator.$this->message;
+            $sms .= $this->separator.rawurlencode($this->message);
         }
 
         return $sms;
