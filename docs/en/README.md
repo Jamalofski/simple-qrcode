@@ -329,6 +329,8 @@ By default, the image covers the modules under it. `clearUnderLogo` removes them
 	QrCode::format('png')->merge('path-to-image.png', .2)->clearUnderLogo(1)->generate('Make me into a QrCode!'); // One module around the image
 
 >The cleared area is the image rounded out to whole modules, plus the margin, so it is larger than the image. On a short content, where the modules are large, keep the image at 20% and the margin at 0: a larger area may no longer scan.
+>
+>When the cleared area damages more codewords than the error correction can repair, `generate` throws a `WriterException` instead of returning a QrCode no reader can decode. Use a smaller image or margin, a longer content, or merge the image without `clearUnderLogo`. A code that passes this check can still be hard to read: test it with the readers you expect.
 
 #### Merge Binary String `(string $content, float $percentage = .2)`
 

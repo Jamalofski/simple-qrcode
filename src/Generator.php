@@ -1075,7 +1075,7 @@ class Generator
      */
     private function clearingUnderLogo(RendererInterface $renderer): RendererInterface
     {
-        $clear = fn (EncodedQrCode $qrCode) => $this->clearModulesUnderLogo($qrCode);
+        $clear = fn (EncodedQrCode $qrCode) => $this->checkReadableAfterClearing($qrCode, $this->clearModulesUnderLogo($qrCode));
 
         return new class($renderer, $clear) implements RendererInterface
         {
@@ -1100,9 +1100,9 @@ class Generator
      * nor is getWriter() called on this path: both are older than this option.
      *
      * @param EncodedQrCode $qrCode
-     * @return void
+     * @return array<int, array{int, int}> the dark modules cleared, as [x, y]
      */
-    private function clearModulesUnderLogo(EncodedQrCode $qrCode): void
+    private function clearModulesUnderLogo(EncodedQrCode $qrCode): array
     {
         $matrix = $qrCode->getMatrix();
         $size = $matrix->getWidth();
@@ -1119,13 +1119,105 @@ class Generator
         [$left, $right] = $range($imageLeft, $imageRight);
         [$top, $bottom] = $range($imageTop, $imageBottom);
         $versionInformation = $qrCode->getVersion()->getVersionNumber() >= 7;
+        $cleared = [];
 
         for ($y = $top; $y <= $bottom; $y++) {
             for ($x = $left; $x <= $right; $x++) {
                 if (! $this->isKeptUnderLogo($x, $y, $size, $versionInformation)) {
+                    if ($matrix->get($x, $y) === 1) {
+                        $cleared[] = [$x, $y];
+                    }
+
                     $matrix->set($x, $y, 0);
                 }
             }
+        }
+
+        return $cleared;
+    }
+
+    /**
+     * Throws when the cleared modules damage more codewords of a block than its error correction
+     * repairs, which no reader then decodes.
+     *
+     * @param EncodedQrCode $qrCode
+     * @param array<int, array{int, int}> $cleared the dark modules cleared, as [x, y]
+     * @return void
+     * @throws WriterException
+     */
+    private function checkReadableAfterClearing(EncodedQrCode $qrCode, array $cleared): void
+    {
+        $version = $qrCode->getVersion();
+        $level = $qrCode->getErrorCorrectionLevel();
+        $ecBlocks = $version->getEcBlocksForLevel($level);
+        $ecCodewords = $ecBlocks->getEcCodewordsPerBlock();
+        $dataCodewords = [];
+
+        foreach ($ecBlocks->getEcBlocks() as $ecBlock) {
+            $dataCodewords = array_merge($dataCodewords, array_fill(0, $ecBlock->getCount(), $ecBlock->getDataCodewords()));
+        }
+
+        // The codewords are placed interleaved: the data of every block, then their error correction.
+        $blockOfCodeword = [];
+
+        for ($i = 0; $i < max(0, ...$dataCodewords); $i++) {
+            foreach ($dataCodewords as $block => $count) {
+                if ($i < $count) {
+                    $blockOfCodeword[] = $block;
+                }
+            }
+        }
+
+        for ($i = 0; $i < $ecCodewords; $i++) {
+            $blockOfCodeword = array_merge($blockOfCodeword, array_keys($dataCodewords));
+        }
+
+        $isCleared = [];
+
+        foreach ($cleared as [$x, $y]) {
+            $isCleared[$y][$x] = true;
+        }
+
+        // Walks the data modules in the order bacon's MatrixUtil fills them.
+        $functionPattern = $version->buildFunctionPattern();
+        $size = $version->getDimensionForVersion();
+        $damaged = [];
+        $bit = 0;
+        $upward = true;
+
+        for ($right = $size - 1; $right > 0; $right -= 2) {
+            if ($right === 6) {
+                $right--;
+            }
+
+            for ($row = 0; $row < $size; $row++) {
+                $y = $upward ? $size - 1 - $row : $row;
+
+                foreach ([$right, $right - 1] as $x) {
+                    if ($functionPattern->get($x, $y)) {
+                        continue;
+                    }
+
+                    $codeword = intdiv($bit++, 8);
+
+                    if (isset($isCleared[$y][$x], $blockOfCodeword[$codeword])) {
+                        $damaged[$blockOfCodeword[$codeword]][$codeword] = true;
+                    }
+                }
+            }
+
+            $upward = ! $upward;
+        }
+
+        $correctable = intdiv($ecCodewords, 2);
+        $worst = max(array_map('count', $damaged ?: [[]]));
+
+        if ($worst > $correctable) {
+            throw new WriterException(
+                "clearUnderLogo() would make this QR code unreadable: the cleared area damages {$worst} codewords of a block, "
+                ."and error correction {$level->name()} repairs {$correctable} in a version {$version->getVersionNumber()} QR code. "
+                .'Use a smaller image or margin, a longer content, which gives smaller modules, or merge the image without clearUnderLogo().'
+            );
         }
     }
 
