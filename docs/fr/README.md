@@ -446,7 +446,7 @@ Ce helper génère un QrCode qui, une fois scanné, compose un numéro.
 
 #### SMS (messages texte)
 
-Ce helper crée des SMS pré-remplis avec le numéro du destinataire et le texte du message :
+Ce helper crée des SMS pré-remplis avec le numéro du destinataire et le texte du message. Passez le message tel quel : il est encodé pour vous (encodage-pourcent).
 
 	QrCode::SMS($phoneNumber, $message);
 
@@ -502,8 +502,8 @@ Vous pouvez placer dans `generate` un préfixe du tableau ci-dessous pour stocke
 | Adresse e-mail | mailto: | mailto:support@example.com |
 | Numéro de téléphone | tel: | tel:555-555-5555 |
 | SMS | sms: | sms:555-555-5555 |
-| SMS avec message pré-rempli | sms: | sms::I am a pretyped message |
-| SMS avec message pré-rempli et numéro | sms: | sms:555-555-5555:I am a pretyped message |
+| SMS avec message pré-rempli | sms: | sms:&body=I%20am%20a%20pretyped%20message |
+| SMS avec message pré-rempli et numéro | sms: | sms:555-555-5555&body=I%20am%20a%20pretyped%20message |
 | Coordonnées géographiques | geo: | geo:-78.400364,-85.916993 |
 | Événement d'agenda | BEGIN:VEVENT | Voir le helper calendar plus haut |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |

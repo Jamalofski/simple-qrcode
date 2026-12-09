@@ -2,6 +2,14 @@
 
 Changes of `jamalofski/simple-qrcode` and, up to 4.2.0, of `simplesoftwareio/simple-qrcode`. In each version, behavior changes, which can need a change in your code, come first. Upstream links point to [SimpleSoftwareIO/simple-qrcode](https://github.com/SimpleSoftwareIO/simple-qrcode).
 
+## Unreleased
+
+### Fixed
+- `SMS()` percent-encodes the message (RFC 3986): it was written as it is, so scanners cut it at `&` or `#` and misread `?`, `%` and `+`. `SMS('+48123456789', 'Kod: A&B #7?')` gave `sms:+48123456789&body=Kod: A&B #7?`, read as the message `Kod: A`; it now gives `sms:+48123456789&body=Kod%3A%20A%26B%20%237%3F`.
+
+### Documentation
+- The table of common prefixes shows the `sms:` format the helper writes, `sms:555-555-5555&body=...`; it showed `sms:555-555-5555:...`.
+
 ## 4.5.3 (2026-11-22)
 
 ### Fixed
