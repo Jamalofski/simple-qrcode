@@ -448,7 +448,7 @@ This helper generates a QrCode that can be scanned and then dials a number.
 	
 #### SMS (Text Messages)
 
-This helper makes SMS messages that can be prefilled with the send to address and body of the message:
+This helper makes SMS messages that can be prefilled with the send to address and body of the message. Pass the message as it is: it is percent-encoded for you.
 
 	QrCode::SMS($phoneNumber, $message);
 	
@@ -504,8 +504,8 @@ You can use a prefix found in the table below inside the `generate` section to c
 | E-mail Address | mailto: | mailto:support@example.com |
 | Phone Number | tel: | tel:555-555-5555 |
 | Text (SMS) | sms: | sms:555-555-5555 |
-| Text (SMS) With Pretyped Message | sms: | sms::I am a pretyped message |
-| Text (SMS) With Pretyped Message and Number | sms: | sms:555-555-5555:I am a pretyped message |
+| Text (SMS) With Pretyped Message | sms: | sms:&body=I%20am%20a%20pretyped%20message |
+| Text (SMS) With Pretyped Message and Number | sms: | sms:555-555-5555&body=I%20am%20a%20pretyped%20message |
 | Geo Address | geo: | geo:-78.400364,-85.916993 |
 | Calendar Event | BEGIN:VEVENT | See the calendar helper above |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |
