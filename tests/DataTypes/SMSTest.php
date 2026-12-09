@@ -25,7 +25,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create([null, 'foo']);
 
-        $properFormat = 'sms:&body=foo';
+        $properFormat = 'sms:?&body=foo';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -34,7 +34,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', 'foo']);
 
-        $properFormat = 'sms:555-555-5555&body=foo';
+        $properFormat = 'sms:555-555-5555?&body=foo';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -43,7 +43,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['+48123456789', 'Kod: A&B #7?']);
 
-        $properFormat = 'sms:+48123456789&body=Kod%3A%20A%26B%20%237%3F';
+        $properFormat = 'sms:+48123456789?&body=Kod%3A%20A%26B%20%237%3F';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -52,7 +52,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', '100% + 5']);
 
-        $properFormat = 'sms:555-555-5555&body=100%25%20%2B%205';
+        $properFormat = 'sms:555-555-5555?&body=100%25%20%2B%205';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -61,7 +61,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', 'Zażółć 👍']);
 
-        $properFormat = 'sms:555-555-5555&body=Za%C5%BC%C3%B3%C5%82%C4%87%20%F0%9F%91%8D';
+        $properFormat = 'sms:555-555-5555?&body=Za%C5%BC%C3%B3%C5%82%C4%87%20%F0%9F%91%8D';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -70,7 +70,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', '']);
 
-        $properFormat = 'sms:555-555-5555&body=';
+        $properFormat = 'sms:555-555-5555?&body=';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -79,7 +79,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['+48 (0) 123-456 789', 'foo']);
 
-        $properFormat = 'sms:+48123-456789&body=foo';
+        $properFormat = 'sms:+48123-456789?&body=foo';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -88,7 +88,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['+33 6 00 00 00 01, +33 6 00 00 00 02', 'foo']);
 
-        $properFormat = 'sms:+33600000001,+33600000002&body=foo';
+        $properFormat = 'sms:+33600000001,+33600000002?&body=foo';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -97,7 +97,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['', 'foo']);
 
-        $properFormat = 'sms:&body=foo';
+        $properFormat = 'sms:?&body=foo';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }

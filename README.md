@@ -110,7 +110,7 @@ Your code does not change, but a few behaviors do since 4.2. The [CHANGELOG](CHA
 - With `imagick`, square modules and eyes are drawn without antialiasing in `png` and `webp`, so small images are sharp: the pixels change, which matters only if you compare images.
 - A merged logo raises the error correction from `L` to `H` unless you set one, and `merge()` now applies to `svg` too.
 - `wiFi()` escapes `\`, `;`, `,`, `"` and `:` itself: remove your own escaping if you had one.
-- `SMS()` percent-encodes the message itself: remove your own encoding if you had one.
+- `SMS()` writes `sms:<number>?&body=<message>`, the message percent-encoded: remove your own encoding if you had one.
 - `phoneNumber()` and `SMS()` remove the spaces, `/` and the `(0)` after a country code from the number, and throw an `InvalidArgumentException` for a number with nothing to dial.
 - `geo()` throws an `InvalidArgumentException` for a coordinate that is not a number, or out of range.
 - `wiFi()` ends the string with `;;` instead of `;`, which matters only if you compare the raw string.

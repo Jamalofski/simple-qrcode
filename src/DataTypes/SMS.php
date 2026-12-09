@@ -19,11 +19,13 @@ class SMS implements DataTypeInterface
     protected $prefix = 'sms:';
 
     /**
-     * The separator between the phone number and the message.
+     * The separator between the phone number and the message. Android readers, ZXing among
+     * them, read the message only in a query, after ?. iPhones read it after &body=, which the
+     * separator keeps.
      *
      * @var string
      */
-    protected $separator = '&body=';
+    protected $separator = '?&body=';
 
     /**
      * The phone number, if any.

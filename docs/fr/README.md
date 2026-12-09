@@ -508,8 +508,8 @@ Vous pouvez placer dans `generate` un préfixe du tableau ci-dessous pour stocke
 | Adresse e-mail | mailto: | mailto:support@example.com |
 | Numéro de téléphone | tel: | tel:555-555-5555 |
 | SMS | sms: | sms:555-555-5555 |
-| SMS avec message pré-rempli | sms: | sms:&body=I%20am%20a%20pretyped%20message |
-| SMS avec message pré-rempli et numéro | sms: | sms:555-555-5555&body=I%20am%20a%20pretyped%20message |
+| SMS avec message pré-rempli | sms: | sms:?&body=I%20am%20a%20pretyped%20message |
+| SMS avec message pré-rempli et numéro | sms: | sms:555-555-5555?&body=I%20am%20a%20pretyped%20message |
 | Coordonnées géographiques | geo: | geo:-78.400364,-85.916993 |
 | Événement d'agenda | BEGIN:VEVENT | Voir le helper calendar plus haut |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |
