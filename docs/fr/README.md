@@ -439,16 +439,16 @@ Ce helper génère une latitude et une longitude que le téléphone lit pour ouv
 
 #### Numéro de téléphone
 
-Ce helper génère un QrCode qui, une fois scanné, compose un numéro.
+Ce helper génère un QrCode qui, une fois scanné, compose un numéro. Les espaces, `-`, `.`, `/` et les parenthèses sont retirés, de même que le `(0)` après un indicatif de pays : `+44 (0)20 7946 0000` devient `tel:+442079460000`. Il doit rester des chiffres, avec un `+` en tête ou, sans lui, `*` et `#` ; tout autre caractère, lettres comprises, lève une `InvalidArgumentException`.
 
 	QrCode::phoneNumber($phoneNumber);
 
 	QrCode::phoneNumber('555-555-5555');
-	QrCode::phoneNumber('1-800-Laravel');
+	QrCode::phoneNumber('+48 123 456 789');
 
 #### SMS (messages texte)
 
-Ce helper crée des SMS pré-remplis avec le numéro du destinataire et le texte du message. Passez le message tel quel : il est encodé pour vous (encodage-pourcent).
+Ce helper crée des SMS pré-remplis avec le numéro du destinataire et le texte du message. Le numéro est écrit comme pour `phoneNumber()` ; omettez-le, ou passez `null`, pour laisser le lecteur choisir le destinataire. Passez le message tel quel : il est encodé pour vous (encodage-pourcent).
 
 	QrCode::SMS($phoneNumber, $message);
 
@@ -502,10 +502,10 @@ Vous pouvez placer dans `generate` un préfixe du tableau ci-dessous pour stocke
 | Adresse de site web | http:// | http://www.example.com |
 | Adresse sécurisée | https:// | https://www.example.com |
 | Adresse e-mail | mailto: | mailto:support@example.com |
-| Numéro de téléphone | tel: | tel:555-555-5555 |
-| SMS | sms: | sms:555-555-5555 |
+| Numéro de téléphone | tel: | tel:5555555555 |
+| SMS | sms: | sms:5555555555 |
 | SMS avec message pré-rempli | sms: | sms:&body=I%20am%20a%20pretyped%20message |
-| SMS avec message pré-rempli et numéro | sms: | sms:555-555-5555&body=I%20am%20a%20pretyped%20message |
+| SMS avec message pré-rempli et numéro | sms: | sms:5555555555&body=I%20am%20a%20pretyped%20message |
 | Coordonnées géographiques | geo: | geo:-78.400364,-85.916993 |
 | Événement d'agenda | BEGIN:VEVENT | Voir le helper calendar plus haut |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |

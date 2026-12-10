@@ -16,7 +16,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555']);
 
-        $properFormat = 'sms:555-555-5555';
+        $properFormat = 'sms:5555555555';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -34,7 +34,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', 'foo']);
 
-        $properFormat = 'sms:555-555-5555&body=foo';
+        $properFormat = 'sms:5555555555&body=foo';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -52,7 +52,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', '100% + 5']);
 
-        $properFormat = 'sms:555-555-5555&body=100%25%20%2B%205';
+        $properFormat = 'sms:5555555555&body=100%25%20%2B%205';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -61,7 +61,7 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', 'Zażółć 👍']);
 
-        $properFormat = 'sms:555-555-5555&body=Za%C5%BC%C3%B3%C5%82%C4%87%20%F0%9F%91%8D';
+        $properFormat = 'sms:5555555555&body=Za%C5%BC%C3%B3%C5%82%C4%87%20%F0%9F%91%8D';
 
         $this->assertEquals($properFormat, strval($this->sms));
     }
@@ -70,8 +70,33 @@ class SMSTest extends TestCase
     {
         $this->sms->create(['555-555-5555', '']);
 
-        $properFormat = 'sms:555-555-5555&body=';
+        $properFormat = 'sms:5555555555&body=';
 
         $this->assertEquals($properFormat, strval($this->sms));
+    }
+
+    public function test_it_removes_visual_separators_from_the_phone_number()
+    {
+        $this->sms->create(['+48 (0) 123-456 789', 'foo']);
+
+        $properFormat = 'sms:+48123456789&body=foo';
+
+        $this->assertEquals($properFormat, strval($this->sms));
+    }
+
+    public function test_it_treats_an_empty_phone_number_as_none()
+    {
+        $this->sms->create(['', 'foo']);
+
+        $properFormat = 'sms:&body=foo';
+
+        $this->assertEquals($properFormat, strval($this->sms));
+    }
+
+    public function test_it_rejects_an_invalid_phone_number()
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $this->sms->create(['555-CALL-NOW!', 'foo']);
     }
 }

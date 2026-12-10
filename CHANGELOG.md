@@ -9,12 +9,14 @@ No existing signature changes.
 ### Behavior changes
 - `SMS()` percent-encodes the message (RFC 3986), as `email()` and `BTC()` encode theirs: it was written as it is, so scanners cut it at `&` or `#` and misread `?`, `%` and `+`. `SMS('+48123456789', 'Kod: A&B #7?')` gave `sms:+48123456789&body=Kod: A&B #7?`; it now gives `sms:+48123456789&body=Kod%3A%20A%26B%20%237%3F`. If you encoded the message yourself, remove your encoding. Every byte other than an ASCII letter or digit and `-._~` becomes three characters: the QR code gets denser, and a long message, above all outside the Latin alphabet, can now be too long for it.
 - `clearUnderLogo()` makes `generate()` throw a `WriterException` when the cleared area damages more codewords of a block than the error correction repairs: the QR code it returned could not be decoded by any reader. This happens on short content, where the modules are large, with a large image or margin. The message gives the fixes, `errorCorrection('H')` first when the level is lower. Codes that could be read are generated as before.
+- `phoneNumber()` and `SMS()` remove the visual separators of the number: spaces (no-break ones included), hyphens and dashes, `.`, `/`, parentheses, and the `(0)` after a country code. RFC 3966 allows no space in a `tel:` URI, and some readers stopped at the first one: `phoneNumber('+48 123 456 789')` gave `tel:+48 123 456 789`; it now gives `tel:+48123456789`, and `phoneNumber('555-555-5555')` gives `tel:5555555555`. What is left must be digits with a leading `+`, or digits, `*` and `#` (written `%23`) without it; an empty or missing number, letters (`1-800-Laravel`), an extension or any other character throws an `InvalidArgumentException`: write a vanity number with its keypad digits. `SMS()` with no number, `null` or `''` still leaves the recipient out.
 
 ### Documentation
-- The table of common prefixes shows the `sms:` format the helper writes, `sms:555-555-5555&body=...`; it showed `sms:555-555-5555:...`.
+- The table of common prefixes shows the `sms:` format the helper writes, `sms:5555555555&body=...`; it showed `sms:555-555-5555:...`.
+- The `phoneNumber()` and `SMS()` sections say how the number is written; the `1-800-Laravel` example, which no longer works, is replaced.
 
 ### Thanks
-[pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message and the check of `clearUnderLogo()` ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2)).
+[pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message, the check of `clearUnderLogo()` and the cleanup of phone numbers ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2)).
 
 ## 4.5.3 (2026-11-22)
 

@@ -2,11 +2,15 @@
 
 namespace SimpleSoftwareIO\QrCode\DataTypes;
 
+use InvalidArgumentException;
+
 /**
  * An sms URI: phones open a text message to the number, the message filled in.
  */
 class SMS implements DataTypeInterface
 {
+    use NormalizesPhoneNumbers;
+
     /**
      * The scheme of an sms URI.
      *
@@ -22,9 +26,9 @@ class SMS implements DataTypeInterface
     protected $separator = '&body=';
 
     /**
-     * The phone number.
+     * The phone number, if any.
      *
-     * @var string
+     * @var string|null
      */
     protected $phoneNumber;
 
@@ -40,6 +44,8 @@ class SMS implements DataTypeInterface
      *
      * @param array<int, mixed> $arguments The phone number, then the message
      * @return void
+     *
+     * @throws InvalidArgumentException
      */
     public function create(array $arguments)
     {
@@ -57,15 +63,17 @@ class SMS implements DataTypeInterface
     }
 
     /**
-     * Sets the phone number and the message that are given.
+     * Sets the phone number and the message that are given. The phone number loses its visual separators.
      *
      * @param array<int, mixed> $arguments
      * @return void
+     *
+     * @throws InvalidArgumentException
      */
     protected function setProperties(array $arguments)
     {
-        if (isset($arguments[0])) {
-            $this->phoneNumber = $arguments[0];
+        if (isset($arguments[0]) && $arguments[0] !== '') {
+            $this->phoneNumber = $this->normalizePhoneNumber($arguments[0]);
         }
         if (isset($arguments[1])) {
             $this->message = $arguments[1];
