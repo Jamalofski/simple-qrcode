@@ -2,6 +2,7 @@
 
 use BaconQrCode\Common\ErrorCorrectionLevel;
 use BaconQrCode\Encoder\Encoder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SimpleSoftwareIO\QrCode\Generator;
 use SimpleSoftwareIO\QrCode\SvgImageMerge;
@@ -88,11 +89,25 @@ class SvgImageMergeTest extends TestCase
         (new SvgImageMerge(self::SVG, 'not an image'))->merge(.2);
     }
 
-    public function test_a_percentage_over_1_throws_an_exception()
+    public static function invalidPercentages(): array
+    {
+        return ['0' => [0.0], 'negative' => [-.2], 'over 1' => [1.5], 'NaN' => [NAN], 'INF' => [INF]];
+    }
+
+    #[DataProvider('invalidPercentages')]
+    public function test_a_percentage_not_over_0_and_at_most_1_throws_an_exception(float $percentage)
     {
         $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The percentage of the merged image must be over 0 and at most 1');
 
-        (new SvgImageMerge(self::SVG, file_get_contents(__DIR__.'/Images/200x300.png')))->merge(1.5);
+        (new SvgImageMerge(self::SVG, file_get_contents(__DIR__.'/Images/200x300.png')))->merge($percentage);
+    }
+
+    public function test_a_percentage_of_1_spans_the_whole_width()
+    {
+        $image = $this->image((new SvgImageMerge(self::SVG, file_get_contents(__DIR__.'/Images/200x300.png')))->merge(1));
+
+        $this->assertSame(['0', '300'], [$image['x'], $image['width']]);
     }
 
     public function test_the_generator_merges_a_logo_in_svg()
