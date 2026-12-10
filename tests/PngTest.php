@@ -364,6 +364,19 @@ class PngTest extends TestCase
     }
 
     #[DataProvider('renderers')]
+    public function test_a_logo_of_1_spans_the_whole_width(string $class)
+    {
+        $png = (string) $this->generator($class)
+            ->format('png')
+            ->size(300)
+            ->mergeString((string) file_get_contents(__DIR__.'/Images/simplesoftware-icon-grey-blue.png'), 1)
+            ->generate('whole width');
+
+        $this->assertSame(300, imagesx(imagecreatefromstring($png)));
+        $this->assertNotSame($this->pixel($png, 150, 150), $this->pixel((string) $this->generator($class)->format('png')->size(300)->errorCorrection('H')->generate('whole width'), 150, 150));
+    }
+
+    #[DataProvider('renderers')]
     public function test_codes_with_a_logo_on_a_cleared_area_decode(string $class)
     {
         // As the documentation advises: on a short content, a logo of 20% at most.

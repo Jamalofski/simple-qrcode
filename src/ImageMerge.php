@@ -104,7 +104,7 @@ class ImageMerge
      *
      * @param float $percentage The width of the merged image, as a share of the width of the QrCode
      * @return string
-     * @throws InvalidArgumentException when the percentage is over 1
+     * @throws InvalidArgumentException when the percentage is not over 0 and at most 1
      */
     public function merge($percentage)
     {
@@ -118,7 +118,7 @@ class ImageMerge
      *
      * @param float $percentage The width of the merged image, as a share of the width of the QrCode
      * @return \GdImage
-     * @throws InvalidArgumentException when the percentage is over 1
+     * @throws InvalidArgumentException when the percentage is not over 0 and at most 1
      */
     public function mergeImage($percentage)
     {
@@ -164,6 +164,22 @@ class ImageMerge
     }
 
     /**
+     * @internal
+     *
+     * @param float $percentage The width of the merged image, as a share of the width of the QrCode
+     * @return void
+     * @throws InvalidArgumentException when the percentage is not over 0 and at most 1
+     */
+    public static function checkPercentage($percentage)
+    {
+        if (! ($percentage > 0 && $percentage <= 1)) {
+            $given = is_nan($percentage) ? 'NAN' : (string) $percentage;
+
+            throw new InvalidArgumentException("The percentage of the merged image must be over 0 and at most 1: {$given} given.");
+        }
+    }
+
+    /**
      * Encodes the merged QrCode as a png.
      *
      * @return string
@@ -181,13 +197,11 @@ class ImageMerge
      *
      * @param float $percentage The width of the merged image, as a share of the width of the QrCode
      * @return void
-     * @throws InvalidArgumentException when the percentage is over 1
+     * @throws InvalidArgumentException when the percentage is not over 0 and at most 1
      */
     protected function setProperties($percentage)
     {
-        if ($percentage > 1) {
-            throw new InvalidArgumentException('$percentage must be less than 1');
-        }
+        static::checkPercentage($percentage);
 
         $this->sourceImageHeight = $this->sourceImage->getHeight();
         $this->sourceImageWidth = $this->sourceImage->getWidth();

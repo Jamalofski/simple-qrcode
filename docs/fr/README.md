@@ -311,6 +311,7 @@ La méthode `merge` fusionne une image par-dessus un QrCode. On s'en sert géné
 	QrCode::format('png')->merge('http://www.google.com/someimage.png', .3, true)->generate('Make me into a QrCode!');
 
 > La méthode `merge` fonctionne avec les formats `png`, `webp` et `svg` ; l'`eps` l'ignore.
+> Le pourcentage est la largeur de l'image rapportée à celle du QrCode : plus de 0 et au plus 1, sinon `merge` et `mergeString` lèvent une `InvalidArgumentException`.
 > Si `$absolute` vaut `false`, le chemin est relatif au dossier de base de l'application, avec ou sans barre oblique au début : `public/logo.png` et `/public/logo.png` désignent le même fichier. Passez cette variable à `true` pour utiliser des chemins absolus.
 
 > En `svg`, l'image est intégrée au QrCode sous forme d'URI data. Ce peut être n'importe quelle image matricielle reconnue par PHP (png, jpeg, gif, webp...) ou une image svg. Les navigateurs affichent un logo svg ; quelques convertisseurs, comme les anciennes versions de librsvg, l'omettent : utilisez alors un logo png.

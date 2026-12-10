@@ -1,5 +1,6 @@
 <?php
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SimpleSoftwareIO\QrCode\Image;
 use SimpleSoftwareIO\QrCode\ImageMerge;
@@ -88,9 +89,23 @@ class ImageMergeTest extends TestCase
         $this->assertEquals(file_get_contents($this->compareTestSaveLocation), file_get_contents($this->testImageSaveLocation));
     }
 
-    public function test_it_throws_an_exception_when_percentage_is_greater_than_1()
+    public static function invalidPercentages(): array
+    {
+        return ['0' => [0.0], 'negative' => [-.2], 'over 1' => [1.1], 'NaN' => [NAN], 'INF' => [INF]];
+    }
+
+    #[DataProvider('invalidPercentages')]
+    public function test_it_throws_an_exception_when_percentage_is_not_over_0_and_at_most_1(float $percentage)
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->testImage->merge(1.1);
+        $this->expectExceptionMessage('The percentage of the merged image must be over 0 and at most 1');
+        $this->testImage->merge($percentage);
+    }
+
+    public function test_a_percentage_of_1_spans_the_whole_width()
+    {
+        $this->testImage->mergeImage(1);
+
+        $this->assertSame(512, (fn () => $this->postMergeImageWidth)->call($this->testImage));
     }
 }

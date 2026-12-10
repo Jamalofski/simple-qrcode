@@ -112,6 +112,7 @@ Your code does not change, but a few behaviors do since 4.2. The [CHANGELOG](CHA
 - `wiFi()` escapes `\`, `;`, `,`, `"` and `:` itself: remove your own escaping if you had one.
 - `SMS()` percent-encodes the message itself: remove your own encoding if you had one.
 - `wiFi()` ends the string with `;;` instead of `;`, which matters only if you compare the raw string.
+- `merge()` and `mergeString()` take a percentage over 0 and at most 1 only: a percentage of 0 no longer merges an invisible logo.
 
 ## Translations
 

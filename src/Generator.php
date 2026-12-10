@@ -304,10 +304,12 @@ class Generator
      * @param float $percentage The width of the image, as a share of the width of the QrCode
      * @param bool $absolute Whether $filepath is used as it is
      * @return Generator
-     * @throws InvalidArgumentException when the file cannot be read
+     * @throws InvalidArgumentException when the percentage is not over 0 and at most 1, or the file cannot be read
      */
     public function merge(string $filepath, float $percentage = .2, bool $absolute = false): self
     {
+        ImageMerge::checkPercentage($percentage);
+
         // base_path() joins the two with a separator: 'public/logo.png' works as well as
         // '/public/logo.png', where base_path().$filepath needed the leading slash.
         if (function_exists('base_path') && ! $absolute) {
@@ -333,9 +335,12 @@ class Generator
      * @param string $content The content of the image
      * @param float $percentage The width of the image, as a share of the width of the QrCode
      * @return Generator
+     * @throws InvalidArgumentException when the percentage is not over 0 and at most 1
      */
     public function mergeString(string $content, float $percentage = .2): self
     {
+        ImageMerge::checkPercentage($percentage);
+
         $this->imageMerge = $content;
         $this->imagePercentage = $percentage;
 

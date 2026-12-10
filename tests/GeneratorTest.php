@@ -357,6 +357,32 @@ class GeneratorTest extends TestCase
         $generator->arrayObject();
     }
 
+    public static function invalidMergePercentages(): array
+    {
+        $cases = [];
+
+        foreach (['png', 'svg'] as $format) {
+            foreach (['0' => 0.0, 'negative' => -.2, 'over 1' => 1.1, 'NaN' => NAN, 'INF' => INF] as $name => $percentage) {
+                $cases["merge {$format} {$name}"] = [$format, $percentage, false];
+                $cases["mergeString {$format} {$name}"] = [$format, $percentage, true];
+            }
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('invalidMergePercentages')]
+    public function test_merge_rejects_a_percentage_not_over_0_and_at_most_1(string $format, float $percentage, bool $string)
+    {
+        $logo = __DIR__.'/Images/simplesoftware-icon-grey-blue.png';
+        $generator = (new Generator)->format($format);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The percentage of the merged image must be over 0 and at most 1: '.(is_nan($percentage) ? 'NAN' : (string) $percentage).' given.');
+
+        $string ? $generator->mergeString((string) file_get_contents($logo), $percentage) : $generator->merge($logo, $percentage, true);
+    }
+
     public function test_merge_says_when_the_file_cannot_be_read()
     {
         $missing = __DIR__.'/Images/no-such-logo.png';
