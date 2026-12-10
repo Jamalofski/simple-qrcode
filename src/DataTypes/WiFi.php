@@ -71,7 +71,7 @@ class WiFi implements DataTypeInterface
     }
 
     /**
-     * Builds the Wi-Fi string, its fields escaped.
+     * Builds the Wi-Fi string, its fields escaped, ended with ;; as in the ZXing format.
      *
      * @return string
      */
@@ -94,7 +94,7 @@ class WiFi implements DataTypeInterface
             $wifi .= 'H:'.$hidden.$this->separator;
         }
 
-        return $wifi;
+        return $wifi.$this->separator;
     }
 
     /**
