@@ -460,7 +460,7 @@ This helper makes SMS messages that can be prefilled with the send to address an
 
 #### WiFi
 
-This helpers makes scannable QrCodes that can connect a phone to a WiFi network. Pass the SSID and the password as they are: `\`, `;`, `,`, `"` and `:` are escaped for you.
+This helpers makes scannable QrCodes that can connect a phone to a WiFi network. Pass the SSID and the password as they are: `\`, `;`, `,`, `"` and `:` are escaped for you. Do not put double quotes around them either, even when they look like hex: Android adds its own, and reads a WPA password of 64 hex digits as the raw key.
 
 	QrCode::wiFi([
 		'encryption' => 'WPA/WEP',
@@ -510,7 +510,7 @@ You can use a prefix found in the table below inside the `generate` section to c
 | Calendar Event | BEGIN:VEVENT | See the calendar helper above |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |
 | VCard | BEGIN:VCARD | [See Examples](https://en.wikipedia.org/wiki/VCard) |
-| Wifi | wifi: | wifi:WEP/WPA;SSID;PSK;Hidden(True/False) |
+| Wifi | WIFI: | WIFI:T:WPA;S:Network Name;P:myPassword;H:true;; |
 
 <a id="docs-outside-laravel"></a>
 ## Usage Outside of Laravel

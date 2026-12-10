@@ -9,9 +9,11 @@ No existing signature changes.
 ### Behavior changes
 - `SMS()` percent-encodes the message (RFC 3986), as `email()` and `BTC()` encode theirs: it was written as it is, so scanners cut it at `&` or `#` and misread `?`, `%` and `+`. `SMS('+48123456789', 'Kod: A&B #7?')` gave `sms:+48123456789&body=Kod: A&B #7?`; it now gives `sms:+48123456789&body=Kod%3A%20A%26B%20%237%3F`. If you encoded the message yourself, remove your encoding. Every byte other than an ASCII letter or digit and `-._~` becomes three characters: the QR code gets denser, and a long message, above all outside the Latin alphabet, can now be too long for it.
 - `clearUnderLogo()` makes `generate()` throw a `WriterException` when the cleared area damages more codewords of a block than the error correction repairs: the QR code it returned could not be decoded by any reader. This happens on short content, where the modules are large, with a large image or margin. The message gives the fixes, `errorCorrection('H')` first when the level is lower. Codes that could be read are generated as before.
+- `wiFi()` ends the string with `;;`, as in the [ZXing format](https://github.com/zxing/zxing/wiki/Barcode-Contents#wi-fi-network-config-android-ios-11): `WIFI:T:WPA;S:mynetwork;P:mypass;` is now `WIFI:T:WPA;S:mynetwork;P:mypass;;`. ZXing and Android read both, so this matters only if you compare the raw string. The SSID and the password are still written as they are, without double quotes around values that look like hex: Android adds its own quotes, and reads a password of 64 hex digits as the raw WPA key.
 
 ### Documentation
 - The table of common prefixes shows the `sms:` format the helper writes, `sms:555-555-5555&body=...`; it showed `sms:555-555-5555:...`.
+- The table of common prefixes shows the Wi-Fi format the helper writes, `WIFI:T:WPA;S:...;P:...;H:true;;`; it showed `wifi:WEP/WPA;SSID;PSK;Hidden(True/False)`, which no reader understands.
 
 ### Thanks
 [pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message and the check of `clearUnderLogo()` ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2)).
