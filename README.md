@@ -114,6 +114,7 @@ Your code does not change, but a few behaviors do since 4.2. The [CHANGELOG](CHA
 - `wiFi()` ends the string with `;;` instead of `;`, which matters only if you compare the raw string.
 - `merge()` and `mergeString()` take a percentage over 0 and at most 1 only: a percentage of 0 no longer merges an invisible logo.
 - `geo()` throws an `InvalidArgumentException` for a coordinate that is not a number, or out of range.
+- `phoneNumber()` and `SMS()` remove the spaces, `-`, `.`, `/` and parentheses of the number, and throw an `InvalidArgumentException` for an empty number or one with letters or other characters.
 
 ## Translations
 

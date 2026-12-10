@@ -12,17 +12,19 @@ No existing signature changes.
 - `clearUnderLogo()` makes `generate()` throw a `WriterException` when the cleared area damages more codewords of a block than the error correction repairs: the QR code it returned could not be decoded by any reader. This happens on short content, where the modules are large, with a large image or margin. The message gives the fixes, `errorCorrection('H')` first when the level is lower. Codes that could be read are generated as before.
 - `wiFi()` ends the string with `;;`, as in the [ZXing format](https://github.com/zxing/zxing/wiki/Barcode-Contents#wi-fi-network-config-android-ios-11): `WIFI:T:WPA;S:mynetwork;P:mypass;` is now `WIFI:T:WPA;S:mynetwork;P:mypass;;`. ZXing and Android read both, so this matters only if you compare the raw string. The SSID and the password are still written as they are, without double quotes around values that look like hex: Android adds its own quotes, and reads a password of 64 hex digits as the raw WPA key.
 - `geo()` throws an `InvalidArgumentException` when a coordinate is missing, is not a number or a numeric string, is not finite, or is out of range: a latitude between -90 and 90, a longitude between -180 and 180. Such values went into the QR code as they were, which map applications do not read.
+- `phoneNumber()` and `SMS()` remove the visual separators of the number: spaces (no-break ones included), hyphens and dashes, `.`, `/`, parentheses, and the `(0)` after a country code. RFC 3966 allows no space in a `tel:` URI, and some readers stopped at the first one: `phoneNumber('+48 123 456 789')` gave `tel:+48 123 456 789`; it now gives `tel:+48123456789`, and `phoneNumber('555-555-5555')` gives `tel:5555555555`. What is left must be digits with a leading `+`, or digits, `*` and `#` (written `%23`) without it; an empty or missing number, letters (`1-800-Laravel`), an extension or any other character throws an `InvalidArgumentException`: write a vanity number with its keypad digits. `SMS()` with no number, `null` or `''` still leaves the recipient out.
 
 ### Fixed
 - `geo()` writes the coordinates in decimal notation, with every digit that matters and no trailing zero: under 0.0001 they came out as `-1.0E-5`, which is not a valid geo URI (RFC 5870). `geo(51.4779, -0.00001)` gave `geo:51.4779,-1.0E-5`; it now gives `geo:51.4779,-0.00001`.
 
 ### Documentation
 - The `merge()` documentation gives the range of the percentage.
-- The table of common prefixes shows the `sms:` format the helper writes, `sms:555-555-5555&body=...`; it showed `sms:555-555-5555:...`.
+- The table of common prefixes shows the `sms:` format the helper writes, `sms:5555555555&body=...`; it showed `sms:555-555-5555:...`.
 - The table of common prefixes shows the Wi-Fi format the helper writes, `WIFI:T:WPA;S:...;P:...;H:true;;`; it showed `wifi:WEP/WPA;SSID;PSK;Hidden(True/False)`, which no reader understands.
+- The `phoneNumber()` and `SMS()` sections say how the number is written; the `1-800-Laravel` example, which no longer works, is replaced.
 
 ### Thanks
-[pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message, the check of `clearUnderLogo()` and the decimal coordinates of `geo()` ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2), [#3](https://github.com/Jamalofski/simple-qrcode/pull/3)).
+[pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message, the check of `clearUnderLogo()`, the decimal coordinates of `geo()` and the cleanup of phone numbers ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2), [#3](https://github.com/Jamalofski/simple-qrcode/pull/3), [#5](https://github.com/Jamalofski/simple-qrcode/pull/5)).
 
 ## 4.5.3 (2026-11-22)
 

@@ -2,11 +2,15 @@
 
 namespace SimpleSoftwareIO\QrCode\DataTypes;
 
+use InvalidArgumentException;
+
 /**
  * A tel URI: phones offer to call the number.
  */
 class PhoneNumber implements DataTypeInterface
 {
+    use NormalizesPhoneNumbers;
+
     /**
      * The scheme of a tel URI.
      *
@@ -22,14 +26,16 @@ class PhoneNumber implements DataTypeInterface
     protected $phoneNumber;
 
     /**
-     * Sets the phone number.
+     * Sets the phone number, without its visual separators.
      *
      * @param array<int, mixed> $arguments The phone number
      * @return void
+     *
+     * @throws InvalidArgumentException
      */
     public function create(array $arguments)
     {
-        $this->phoneNumber = $arguments[0];
+        $this->phoneNumber = $this->normalizePhoneNumber($arguments[0] ?? null);
     }
 
     /**
