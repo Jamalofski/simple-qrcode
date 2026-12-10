@@ -437,6 +437,8 @@ This helper generates a latitude and longitude that a phone can read and opens t
 	QrCode::geo($latitude, $longitude);
 	
 	QrCode::geo(37.822214, -122.481769);
+
+The latitude and the longitude are in decimal degrees, as numbers or numeric strings: the latitude between -90 and 90, the longitude between -180 and 180. They are written in decimal notation, `geo:51.4779,-0.00001`; any other value throws an `InvalidArgumentException`.
 	
 #### Phone Number
 

@@ -438,6 +438,8 @@ Ce helper génère une latitude et une longitude que le téléphone lit pour ouv
 
 	QrCode::geo(37.822214, -122.481769);
 
+La latitude et la longitude sont en degrés décimaux, en nombres ou en chaînes numériques : la latitude entre -90 et 90, la longitude entre -180 et 180. Elles sont écrites en notation décimale, `geo:51.4779,-0.00001` ; toute autre valeur lève une `InvalidArgumentException`.
+
 #### Numéro de téléphone
 
 Ce helper génère un QrCode qui, une fois scanné, compose un numéro.
