@@ -3,6 +3,7 @@
 namespace SimpleSoftwareIO\QrCode\DataTypes;
 
 use InvalidArgumentException;
+use Stringable;
 
 /**
  * A geo URI (RFC 5870): phones open the location in a map application.
@@ -75,28 +76,38 @@ class Geo implements DataTypeInterface
      */
     protected function coordinate($value, string $name, int $limit): string
     {
+        if ($value instanceof Stringable) {
+            $value = (string) $value;
+        }
+
         $number = is_string($value) ? trim($value) : $value;
 
         if (! is_int($number) && ! is_float($number) && ! (is_string($number) && is_numeric($number))) {
             throw new InvalidArgumentException("The {$name} must be a number. ".var_export($value, true).' is not valid.');
         }
 
-        $number = (float) $number;
+        $float = (float) $number;
 
-        if (! is_finite($number)) {
+        if (! is_finite($float)) {
             throw new InvalidArgumentException("The {$name} must be a finite number. ".var_export($value, true).' is not valid.');
         }
 
-        if (abs($number) > $limit) {
+        if (abs($float) > $limit) {
             throw new InvalidArgumentException("The {$name} must be between -{$limit} and {$limit}. ".var_export($value, true).' is not valid.');
         }
 
-        return $this->decimal($number);
+        // A string already in the notation of RFC 5870, such as a decimal column, is kept as it is.
+        if (is_string($number) && preg_match('/^-?[0-9]+(\.[0-9]+)?$/', $number)) {
+            return $number;
+        }
+
+        return $this->decimal($float);
     }
 
     /**
-     * Writes a number in decimal notation, with the fewest digits that give it back:
-     * RFC 5870 does not read -1.0E-5, which PHP writes for small numbers.
+     * Writes a number in decimal notation, with the 14 significant digits PHP gives a float:
+     * RFC 5870 does not read -1.0E-5, which PHP writes under 0.0001, and the other numbers
+     * come out as before.
      *
      * @param float $number
      * @return string
@@ -107,13 +118,7 @@ class Geo implements DataTypeInterface
             return '0';
         }
 
-        for ($precision = 0; $precision < 17; $precision++) {
-            if ((float) sprintf("%.{$precision}e", $number) === $number) {
-                break;
-            }
-        }
-
-        [$mantissa, $exponent] = explode('e', sprintf("%.{$precision}e", abs($number)));
+        [$mantissa, $exponent] = explode('e', sprintf('%.13e', abs($number)));
         $digits = str_replace('.', '', $mantissa);
         $point = 1 + (int) $exponent;
 

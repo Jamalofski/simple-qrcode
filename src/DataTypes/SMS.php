@@ -63,7 +63,7 @@ class SMS implements DataTypeInterface
     }
 
     /**
-     * Sets the phone number and the message that are given. The phone number loses its visual separators.
+     * Sets the phone number and the message that are given. The phone number loses what a tel URI does not take.
      *
      * @param array<int, mixed> $arguments
      * @return void

@@ -442,11 +442,12 @@ The latitude and the longitude are in decimal degrees, as numbers or numeric str
 	
 #### Phone Number
 
-This helper generates a QrCode that can be scanned and then dials a number. Spaces, `-`, `.`, `/` and parentheses are removed, as is the `(0)` after a country code: `+44 (0)20 7946 0000` becomes `tel:+442079460000`. What is left must be digits, with a leading `+` or, without it, `*` and `#`; anything else, letters included, throws an `InvalidArgumentException`.
+This helper generates a QrCode that can be scanned and then dials a number. Spaces and `/` are removed, as is the `(0)` after a country code: `+44 (0)20 7946 0000` becomes `tel:+442079460000`, and `#` is written `%23`. The rest is kept as you write it: `-`, `.` and parentheses, the letters of a vanity number, `,` pauses and `;ext=` extensions. A number with nothing to dial throws an `InvalidArgumentException`.
 
 	QrCode::phoneNumber($phoneNumber);
 	
 	QrCode::phoneNumber('555-555-5555');
+	QrCode::phoneNumber('1-800-Laravel');
 	QrCode::phoneNumber('+48 123 456 789');
 	
 #### SMS (Text Messages)
@@ -505,10 +506,10 @@ You can use a prefix found in the table below inside the `generate` section to c
 | Website URL | http:// | http://www.example.com |
 | Secured URL | https:// | https://www.example.com |
 | E-mail Address | mailto: | mailto:support@example.com |
-| Phone Number | tel: | tel:5555555555 |
-| Text (SMS) | sms: | sms:5555555555 |
+| Phone Number | tel: | tel:555-555-5555 |
+| Text (SMS) | sms: | sms:555-555-5555 |
 | Text (SMS) With Pretyped Message | sms: | sms:&body=I%20am%20a%20pretyped%20message |
-| Text (SMS) With Pretyped Message and Number | sms: | sms:5555555555&body=I%20am%20a%20pretyped%20message |
+| Text (SMS) With Pretyped Message and Number | sms: | sms:555-555-5555&body=I%20am%20a%20pretyped%20message |
 | Geo Address | geo: | geo:-78.400364,-85.916993 |
 | Calendar Event | BEGIN:VEVENT | See the calendar helper above |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |

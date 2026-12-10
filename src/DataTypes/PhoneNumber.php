@@ -26,7 +26,7 @@ class PhoneNumber implements DataTypeInterface
     protected $phoneNumber;
 
     /**
-     * Sets the phone number, without its visual separators.
+     * Sets the phone number, without what a tel URI does not take.
      *
      * @param array<int, mixed> $arguments The phone number
      * @return void

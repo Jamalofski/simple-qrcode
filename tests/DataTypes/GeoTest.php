@@ -26,11 +26,30 @@ class GeoTest extends TestCase
             'float without decimals' => [52.0, -1.0, 'geo:52,-1'],
             'small float' => [51.4779, -0.00001, 'geo:51.4779,-0.00001'],
             'very small float' => [1.0E-10, -2.5E-7, 'geo:0.0000000001,-0.00000025'],
-            'full precision' => [37.82221412345678, -122.481769, 'geo:37.82221412345678,-122.481769'],
+            // 14 significant digits, as PHP wrote them before: the codes that read stay the same.
+            'precision of PHP' => [37.82221412345678, -122.481769, 'geo:37.822214123457,-122.481769'],
+            'float noise' => [0.1 + 0.2, 48 + 51 / 60 + 24 / 3600, 'geo:0.3,48.856666666667'],
             'negative zero' => [-0.0, 0.0, 'geo:0,0'],
             'limits' => [-90, 180, 'geo:-90,180'],
-            'numeric strings' => [' 52.50 ', '-1e-5', 'geo:52.5,-0.00001'],
+            'numeric strings' => [' +52.5 ', '-1e-5', 'geo:52.5,-0.00001'],
+            'decimal strings are kept' => [' 48.85661400 ', '-0.00001000', 'geo:48.85661400,-0.00001000'],
+            'stringable objects' => [self::stringable('48.8566'), self::stringable('2.3522'), 'geo:48.8566,2.3522'],
         ];
+    }
+
+    private static function stringable(string $value): Stringable
+    {
+        return new class($value) implements Stringable
+        {
+            public function __construct(private string $value)
+            {
+            }
+
+            public function __toString(): string
+            {
+                return $this->value;
+            }
+        };
     }
 
     #[DataProvider('coordinates')]
@@ -53,6 +72,7 @@ class GeoTest extends TestCase
             'string overflowing a float' => [['1e400', 0], "The latitude must be a finite number. '1e400' is not valid."],
             'latitude out of range' => [[90.5, 0], 'The latitude must be between -90 and 90. 90.5 is not valid.'],
             'longitude out of range' => [[0, '-181'], "The longitude must be between -180 and 180. '-181' is not valid."],
+            'stringable that is not a number' => [[self::stringable('north'), 0], "The latitude must be a number. 'north' is not valid."],
         ];
     }
 
