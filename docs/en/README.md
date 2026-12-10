@@ -311,6 +311,7 @@ The `merge` method merges an image over a QrCode.  This is commonly used to plac
 	QrCode::format('png')->merge('http://www.google.com/someimage.png', .3, true)->generate('Make me into a QrCode!');
 
 >The `merge` method works with the `png`, `webp` and `svg` formats; `eps` ignores it.
+>The percentage is the width of the image as a share of the width of the QrCode: over 0 and at most 1, or `merge` and `mergeString` throw an `InvalidArgumentException`.
 >The filepath is relative to app base path if `$absolute` is set to `false`, with or without a leading slash: `public/logo.png` and `/public/logo.png` are the same file.  Change this variable to `true` to use absolute paths.
 
 >In `svg`, the image is embedded in the QrCode as a data URI. It can be any raster image PHP recognizes (png, jpeg, gif, webp...) or an svg image. Browsers show an svg logo; a few converters, such as old versions of librsvg, leave it out: use a png logo for them.
@@ -462,7 +463,7 @@ This helper makes SMS messages that can be prefilled with the send to address an
 
 #### WiFi
 
-This helpers makes scannable QrCodes that can connect a phone to a WiFi network. Pass the SSID and the password as they are: `\`, `;`, `,`, `"` and `:` are escaped for you.
+This helpers makes scannable QrCodes that can connect a phone to a WiFi network. Pass the SSID and the password as they are: `\`, `;`, `,`, `"` and `:` are escaped for you. Do not put double quotes around them either, even when they look like hex: Android adds its own, and reads a WPA password of 64 hex digits as the raw key.
 
 	QrCode::wiFi([
 		'encryption' => 'WPA/WEP',
@@ -512,7 +513,7 @@ You can use a prefix found in the table below inside the `generate` section to c
 | Calendar Event | BEGIN:VEVENT | See the calendar helper above |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |
 | VCard | BEGIN:VCARD | [See Examples](https://en.wikipedia.org/wiki/VCard) |
-| Wifi | wifi: | wifi:WEP/WPA;SSID;PSK;Hidden(True/False) |
+| Wifi | WIFI: | WIFI:T:WPA;S:Network Name;P:myPassword;H:true;; |
 
 <a id="docs-outside-laravel"></a>
 ## Usage Outside of Laravel

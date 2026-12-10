@@ -39,13 +39,11 @@ class SvgImageMerge
      *
      * @param float $percentage
      * @return string
-     * @throws InvalidArgumentException
+     * @throws InvalidArgumentException when the percentage is not over 0 and at most 1, or the QrCode or the image is not one
      */
     public function merge(float $percentage): string
     {
-        if ($percentage > 1) {
-            throw new InvalidArgumentException('$percentage must be less than 1');
-        }
+        ImageMerge::checkPercentage($percentage);
 
         $end = strrpos($this->svg, '</svg>');
 

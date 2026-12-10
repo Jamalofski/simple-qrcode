@@ -8,14 +8,18 @@ No existing signature changes.
 
 ### Behavior changes
 - `SMS()` percent-encodes the message (RFC 3986), as `email()` and `BTC()` encode theirs: it was written as it is, so scanners cut it at `&` or `#` and misread `?`, `%` and `+`. `SMS('+48123456789', 'Kod: A&B #7?')` gave `sms:+48123456789&body=Kod: A&B #7?`; it now gives `sms:+48123456789&body=Kod%3A%20A%26B%20%237%3F`. If you encoded the message yourself, remove your encoding. Every byte other than an ASCII letter or digit and `-._~` becomes three characters: the QR code gets denser, and a long message, above all outside the Latin alphabet, can now be too long for it.
+- `merge()` and `mergeString()` throw an `InvalidArgumentException` when they are called with a percentage that is not over 0 and at most 1, NaN included: 0 merged no logo while raising the error correction to `H`, a negative percentage drew no logo in `png` and `webp` and an `<image>` of negative width in `svg`, and NaN gave a PHP warning in `png` and a width of `nan` in `svg`. A percentage over 1 threw when the QrCode was generated, with a message that said it had to be less than 1 although 1 is accepted; it now throws in `merge()`. `ImageMerge` and `SvgImageMerge` reject the same percentages with the same message.
 - `clearUnderLogo()` makes `generate()` throw a `WriterException` when the cleared area damages more codewords of a block than the error correction repairs: the QR code it returned could not be decoded by any reader. This happens on short content, where the modules are large, with a large image or margin. The message gives the fixes, `errorCorrection('H')` first when the level is lower. Codes that could be read are generated as before.
+- `wiFi()` ends the string with `;;`, as in the [ZXing format](https://github.com/zxing/zxing/wiki/Barcode-Contents#wi-fi-network-config-android-ios-11): `WIFI:T:WPA;S:mynetwork;P:mypass;` is now `WIFI:T:WPA;S:mynetwork;P:mypass;;`. ZXing and Android read both, so this matters only if you compare the raw string. The SSID and the password are still written as they are, without double quotes around values that look like hex: Android adds its own quotes, and reads a password of 64 hex digits as the raw WPA key.
 - `geo()` throws an `InvalidArgumentException` when a coordinate is missing, is not a number or a numeric string, is not finite, or is out of range: a latitude between -90 and 90, a longitude between -180 and 180. Such values went into the QR code as they were, which map applications do not read.
 
 ### Fixed
 - `geo()` writes the coordinates in decimal notation, with every digit that matters and no trailing zero: under 0.0001 they came out as `-1.0E-5`, which is not a valid geo URI (RFC 5870). `geo(51.4779, -0.00001)` gave `geo:51.4779,-1.0E-5`; it now gives `geo:51.4779,-0.00001`.
 
 ### Documentation
+- The `merge()` documentation gives the range of the percentage.
 - The table of common prefixes shows the `sms:` format the helper writes, `sms:555-555-5555&body=...`; it showed `sms:555-555-5555:...`.
+- The table of common prefixes shows the Wi-Fi format the helper writes, `WIFI:T:WPA;S:...;P:...;H:true;;`; it showed `wifi:WEP/WPA;SSID;PSK;Hidden(True/False)`, which no reader understands.
 
 ### Thanks
 [pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message, the check of `clearUnderLogo()` and the decimal coordinates of `geo()` ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2), [#3](https://github.com/Jamalofski/simple-qrcode/pull/3)).

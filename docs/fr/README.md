@@ -311,6 +311,7 @@ La méthode `merge` fusionne une image par-dessus un QrCode. On s'en sert géné
 	QrCode::format('png')->merge('http://www.google.com/someimage.png', .3, true)->generate('Make me into a QrCode!');
 
 > La méthode `merge` fonctionne avec les formats `png`, `webp` et `svg` ; l'`eps` l'ignore.
+> Le pourcentage est la largeur de l'image rapportée à celle du QrCode : plus de 0 et au plus 1, sinon `merge` et `mergeString` lèvent une `InvalidArgumentException`.
 > Si `$absolute` vaut `false`, le chemin est relatif au dossier de base de l'application, avec ou sans barre oblique au début : `public/logo.png` et `/public/logo.png` désignent le même fichier. Passez cette variable à `true` pour utiliser des chemins absolus.
 
 > En `svg`, l'image est intégrée au QrCode sous forme d'URI data. Ce peut être n'importe quelle image matricielle reconnue par PHP (png, jpeg, gif, webp...) ou une image svg. Les navigateurs affichent un logo svg ; quelques convertisseurs, comme les anciennes versions de librsvg, l'omettent : utilisez alors un logo png.
@@ -462,7 +463,7 @@ Ce helper crée des SMS pré-remplis avec le numéro du destinataire et le texte
 
 #### Wi-Fi
 
-Ce helper crée des QrCodes qui connectent un téléphone à un réseau Wi-Fi. Passez le SSID et le mot de passe tels quels : `\`, `;`, `,`, `"` et `:` sont échappés pour vous.
+Ce helper crée des QrCodes qui connectent un téléphone à un réseau Wi-Fi. Passez le SSID et le mot de passe tels quels : `\`, `;`, `,`, `"` et `:` sont échappés pour vous. Ne les entourez pas non plus de guillemets, même s'ils ressemblent à de l'hexadécimal : Android ajoute les siens, et lit un mot de passe WPA de 64 chiffres hexadécimaux comme la clé brute.
 
 	QrCode::wiFi([
 		'encryption' => 'WPA/WEP',
@@ -512,7 +513,7 @@ Vous pouvez placer dans `generate` un préfixe du tableau ci-dessous pour stocke
 | Événement d'agenda | BEGIN:VEVENT | Voir le helper calendar plus haut |
 | MeCard | mecard: | MECARD:Simple, Software;Some Address, Somewhere, 20430;TEL:555-555-5555;EMAIL:support@example.com; |
 | VCard | BEGIN:VCARD | [Voir les exemples](https://fr.wikipedia.org/wiki/VCard) |
-| Wi-Fi | wifi: | wifi:WEP/WPA;SSID;PSK;Hidden(True/False) |
+| Wi-Fi | WIFI: | WIFI:T:WPA;S:Network Name;P:myPassword;H:true;; |
 
 <a id="docs-outside-laravel"></a>
 ## Utilisation sans Laravel
