@@ -4,28 +4,38 @@ Changes of `jamalofski/simple-qrcode` and, up to 4.2.0, of `simplesoftwareio/sim
 
 ## 4.6.0 (2026-12-13)
 
-No existing signature changes.
+SMS QR codes now work on Android, and the helpers throw rather than return a QR code that phones cannot use. No existing signature changes.
 
 ### Behavior changes
-- `SMS()` writes `sms:<number>?&body=<message>`, the message percent-encoded (RFC 3986), as `email()` and `BTC()` encode theirs. It wrote `sms:<number>&body=<message>` as it is: Android readers, ZXing among them, took `&body=...` for part of the number, so the text message did not open ([upstream #222](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/222)), and scanners cut the message at `&` or `#` and misread `?`, `%` and `+`. iPhones read both forms. `SMS('+48123456789', 'Kod: A&B #7?')` gave `sms:+48123456789&body=Kod: A&B #7?`; it now gives `sms:+48123456789?&body=Kod%3A%20A%26B%20%237%3F`. If you encoded the message yourself, remove your encoding. Every byte other than an ASCII letter or digit and `-._~` becomes three characters: the QR code gets denser, and a long message can now be too long for it.
-- `phoneNumber()` and `SMS()` remove the spaces of the number, no-break ones included, its `/` and the `(0)` after a country code, and write `#` as `%23` and other dashes as `-`: RFC 3966 allows no space in a `tel:` URI, and some readers stopped at the first one; a bare `#` started the fragment of the URI, which readers drop. `phoneNumber('+48 123 456 789')` gave `tel:+48 123 456 789`; it now gives `tel:+48123456789`, and `phoneNumber('+44 (0)20 7946 0000')` gives `tel:+442079460000`. The rest of the number is kept: `-`, `.` and parentheses, the letters of a vanity number, `,` pauses and `;ext=` extensions work as before. A number with nothing to dial, empty or missing, throws an `InvalidArgumentException`; `SMS()` with no number, `null` or `''` still leaves the recipient out.
-- `geo()` throws an `InvalidArgumentException` when a coordinate is missing, is not a number or a numeric string, is not finite, or is out of range: a latitude between -90 and 90, a longitude between -180 and 180. Such values went into the QR code as they were, which map applications do not read.
-- `wiFi()` ends the string with `;;`, as in the [ZXing format](https://github.com/zxing/zxing/wiki/Barcode-Contents#wi-fi-network-config-android-ios-11): `WIFI:T:WPA;S:mynetwork;P:mypass;` is now `WIFI:T:WPA;S:mynetwork;P:mypass;;`. ZXing and Android read both, so this matters only if you compare the raw string. The SSID and the password are still written as they are, without double quotes around values that look like hex: Android adds its own quotes, and reads a password of 64 hex digits as the raw WPA key.
-- `merge()` and `mergeString()` throw an `InvalidArgumentException` when they are called with a percentage that is not over 0 and at most 1, NaN included: 0 merged no logo while raising the error correction to `H`, a negative percentage drew no logo in `png` and `webp` and an `<image>` of negative width in `svg`, and NaN gave a PHP warning in `png` and a width of `nan` in `svg`. A percentage over 1 threw when the QrCode was generated, with a message that said it had to be less than 1 although 1 is accepted; it now throws in `merge()`. `ImageMerge` and `SvgImageMerge` reject the same percentages with the same message.
-- `clearUnderLogo()` makes `generate()` throw a `WriterException` when the cleared area damages more codewords of a block than the error correction repairs: the QR code it returned could not be decoded by any reader. This happens on short content, where the modules are large, with a large image or margin. The message gives the fixes, `errorCorrection('H')` first when the level is lower. Codes that could be read are generated as before.
+Some helpers encode a different text, which matters if you compare it as a string, in tests for instance:
+
+| Helper | 4.5 | 4.6 |
+| --- | --- | --- |
+| `SMS()` | `sms:+48 123 456 789&body=A&B #7?` | `sms:+48123456789?&body=A%26B%20%237%3F` |
+| `phoneNumber()` | `tel:+44 (0)20 7946 0000` | `tel:+442079460000` |
+| `wiFi()` | `WIFI:T:WPA;S:home;P:secret;` | `WIFI:T:WPA;S:home;P:secret;;` |
+
+- `SMS()` percent-encodes the message: if you encoded it yourself, remove your encoding. The encoded message is longer, so a long one can now be too long for a QR code.
+- `phoneNumber()` and `SMS()` remove the spaces, `/` and the `(0)` after a country code from the number, and write `#` as `%23`. Dashes, dots, parentheses, letters, `,` pauses and `;ext=` are kept.
+
+Some calls now throw where they returned a QR code that phones cannot use:
+- `geo()` throws an `InvalidArgumentException` for a coordinate that is missing, not a number, or out of range (latitude from -90 to 90, longitude from -180 to 180).
+- `phoneNumber()` and `SMS()` throw an `InvalidArgumentException` for a number with nothing to dial; `SMS()` without a number still leaves the recipient out.
+- `merge()` and `mergeString()` throw an `InvalidArgumentException` for a percentage of 0 or less, or over 1, as do `ImageMerge` and `SvgImageMerge`.
+- `generate()` throws a `WriterException` when `clearUnderLogo()` clears so much that no reader could decode the code. The message gives the fix, `errorCorrection('H')` first.
 
 ### Fixed
-- `SMS()` takes a message outside ISO-8859-1, in Polish or with an emoji, at the default encoding: the encoded message is ASCII, where the raw one threw a `WriterException` without `encoding('UTF-8')`.
-- `geo()` writes a coordinate under 0.0001 in decimal notation: `geo(51.4779, -0.00001)` gave `geo:51.4779,-1.0E-5`, which is not a valid geo URI (RFC 5870); it now gives `geo:51.4779,-0.00001`. The other coordinates are written as before, with the 14 significant digits PHP gives a float, and a numeric string already in decimal notation is kept as it is.
+- SMS QR codes work on Android: readers there, ZXing among them, took `&body=...` for part of the number, and the message did not open ([upstream #222](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/222)). iPhones read both forms.
+- Phone numbers are dialed in full: some readers stopped at the first space, and a `#` was dropped with everything after it.
+- `SMS()` takes a message in any language, emoji included, without `encoding('UTF-8')`.
+- `geo()` writes coordinates under 0.0001 in decimal notation, which map applications read: `geo:51.4779,-0.00001` instead of `geo:51.4779,-1.0E-5`.
 
 ### Documentation
-- The `merge()` documentation gives the range of the percentage.
-- The table of common prefixes shows the `sms:` format the helper writes, `sms:555-555-5555?&body=...`; it showed `sms:555-555-5555:...`.
-- The table of common prefixes shows the Wi-Fi format the helper writes, `WIFI:T:WPA;S:...;P:...;H:true;;`; it showed `wifi:WEP/WPA;SSID;PSK;Hidden(True/False)`, which no reader understands.
-- The `phoneNumber()` and `SMS()` sections say how the number is written.
+- The table of common prefixes shows the `sms:` and Wi-Fi formats the helpers write.
+- The `phoneNumber()` and `SMS()` sections say how the number is written, and the `merge()` section gives the range of the percentage.
 
 ### Thanks
-[pawell67](https://github.com/pawell67), who wrote the encoding of the SMS message, the check of `clearUnderLogo()`, the decimal coordinates of `geo()`, the check of the merge percentage, the cleanup of phone numbers and the end of the Wi-Fi string ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2), [#3](https://github.com/Jamalofski/simple-qrcode/pull/3), [#4](https://github.com/Jamalofski/simple-qrcode/pull/4), [#5](https://github.com/Jamalofski/simple-qrcode/pull/5), [#6](https://github.com/Jamalofski/simple-qrcode/pull/6)).
+[pawell67](https://github.com/pawell67), who wrote most of this release ([#1](https://github.com/Jamalofski/simple-qrcode/pull/1), [#2](https://github.com/Jamalofski/simple-qrcode/pull/2), [#3](https://github.com/Jamalofski/simple-qrcode/pull/3), [#4](https://github.com/Jamalofski/simple-qrcode/pull/4), [#5](https://github.com/Jamalofski/simple-qrcode/pull/5), [#6](https://github.com/Jamalofski/simple-qrcode/pull/6)).
 
 ## 4.5.3 (2026-11-22)
 
