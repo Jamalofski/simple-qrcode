@@ -39,61 +39,65 @@ Some calls now throw where they returned a QR code that phones cannot use:
 
 ## 4.5.3 (2026-11-22)
 
+Bitcoin amounts and hidden Wi-Fi networks are written in a form that wallets and phones read, and errors say what went wrong.
+
 ### Fixed
-- `BTC()` writes amounts in decimal, to the satoshi: under 0.0001 BTC they came out as `1.0E-5`, which wallets do not read, and some others as `0.30000000000000004`.
-- `wiFi()` writes a boolean `hidden` as `H:true` or `H:false`: it came out as `H:1` or `H:`, which readers do not understand. The strings `'true'` and `'false'` work as before.
-- `merge()` throws an `InvalidArgumentException` that names a file it cannot read, and, in `png` and `webp`, one that says so for content that is not an image (text, an empty string, an svg logo). Both gave a PHP warning, then failed further on.
-- A call to a helper that does not exist names it in the `BadMethodCallException`, which had no message.
+- `BTC()` writes amounts in decimal, to the satoshi: `0.00001`, where it wrote `1.0E-5`, which wallets do not read.
+- `wiFi()` writes a boolean `hidden` as `H:true` or `H:false`, which readers understand, where it wrote `H:1` or `H:`.
+- `merge()` throws an `InvalidArgumentException` that names a file it cannot read, or says the content is not an image, where it gave a PHP warning and failed further on.
+- A call to a helper that does not exist throws a `BadMethodCallException` that names it; it had no message.
 
 ### Documentation
-- The `merge()` and `mergeString()` examples pass a text to `generate()`, in every language: copied as they were, they failed with an `ArgumentCountError`.
-- iPhones read Wi-Fi QR codes from the Camera app since iOS 11: the documentation said Apple devices could not.
-- The French documentation is up to date; the other translations, which predate version 4, open with a notice that points to the English one.
-- The PHPDoc is corrected and completed for IDEs and static analysis, which now checks the source at PHPStan level 8. `generate()` declares that it returns null only with a file, so the analysis of your own code no longer expects null from `generate('...')` or from the helpers.
+- The `merge()` and `mergeString()` examples work as written: they passed no text to `generate()`.
+- iPhones read Wi-Fi QR codes from the Camera app since iOS 11: the documentation said they could not.
+- The French documentation is up to date; the older translations point to the English one.
+- The PHPDoc is fixed for IDEs and static analysis, and the source passes PHPStan level 8: your own analysis no longer expects null from `generate('...')` or the helpers.
 
 ## 4.5.2 (2026-11-20)
 
-No code change: PHP 8.6, released on 2026-11-19, is tested with Laravel 12 and 13, `png` with and without `imagick`. Laravel 11 does not support it, as with PHP 8.5. `composer.json` already allowed PHP 8.6, so 4.5.1 installs on it too.
+No code change: tested on PHP 8.6 with Laravel 12 and 13; Laravel 11 does not support it. 4.5.1 already installs on PHP 8.6.
 
 ### Documentation
 - The README lists PHP 8.2 to 8.6.
 
 ## 4.5.1 (2026-11-17)
 
+Content too long for a QR code gives a clear error, and `merge()` finds a logo path without a leading slash.
+
 ### Changed
-- A content too long for a QR code throws a `WriterException` that says so: its size in bytes, the error correction it was encoded at, a merged logo raising it to `H`, and the capacity of the largest QR code at each level ([upstream #282](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/282)). It was bacon's bare "Data too big", which stays available as the previous exception.
+- Content too long for a QR code throws a `WriterException` that gives its size, its error correction level and the largest capacity at each level, where bacon only said "Data too big" ([upstream #282](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/282)).
 
 ### Fixed
-- `merge()` reads a path relative to the base path of the application without a leading slash, such as `public/logo.png`: it looked for `<base path>public/logo.png`. The examples of the documentation had no leading slash. A path with one gives the same file as before.
+- `merge()` finds a logo path without a leading slash, such as `public/logo.png` in the examples of the documentation: it looked for `<base path>public/logo.png`.
 
 ### Documentation
-- `SECURITY.md` lists 4.5.x as the supported version; it still listed 4.3.x.
+- `SECURITY.md` lists 4.5.x as the supported version.
 
 ## 4.5.0 (2026-11-14)
 
-No existing signature changes.
+This version clears the modules under a logo, draws your own module and eye styles, encodes calendar events, and makes small `png` images sharp with `imagick`. No existing signature changes.
 
 ### Behavior changes
-- With `imagick`, `png` and `webp` images whose modules and eyes are squares, the default, are drawn without antialiasing, so small images are sharp: antialiasing blurred the edges of modules that do not fall on whole pixels ([upstream #209](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/209), [#263](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/263)). The pixels change, which matters only if you compare images. This needs `bacon/bacon-qr-code` 3.1 or later; GD was already sharp.
-- `Generator` gains public methods (`clearUnderLogo`, `customStyle`, `customEye`): a subclass that already defines one of them must match its new signature.
+- With `imagick` and `bacon/bacon-qr-code` 3.1 or later, square modules and eyes are drawn without antialiasing in `png` and `webp`, so small images are sharp ([upstream #209](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/209), [#263](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/263)). The pixels change, which matters only if you compare images.
+- `Generator` gains the public methods `clearUnderLogo()`, `customStyle()` and `customEye()`: a subclass that already defines one must match its signature.
 
 ### Added
-- `clearUnderLogo()` removes the modules under a merged logo instead of covering them: the logo sits on the background, on an area cut along the modules, with an optional margin in modules around it ([upstream #192](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/192)). The eyes and the format information stay. In `png`, `webp` and `svg`; `eps` ignores the logo.
-- `customStyle()` and `customEye()` draw the modules and the eyes with your own `bacon/bacon-qr-code` module and eye ([upstream #250](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/250), [#258](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/258)). In `png` and `webp`, they need `imagick`.
-- `calendar()`: a calendar event (iCalendar `VEVENT`) with times in UTC, all-day events and escaped text ([upstream #116](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/116)).
+- `clearUnderLogo()` removes the modules under a merged logo instead of covering them, with an optional margin, in `png`, `webp` and `svg` ([upstream #192](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/192)).
+- `customStyle()` and `customEye()` draw the modules and the eyes with your own `bacon/bacon-qr-code` classes; in `png` and `webp`, they need `imagick` ([upstream #250](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/250), [#258](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/258)).
+- `calendar()` encodes a calendar event (iCalendar `VEVENT`), all-day events included ([upstream #116](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/116)).
 
 ### Changed
-- The archive Composer installs holds `src`, `composer.json`, the license, the readme and the changelog only: the tests, the documentation and its images are left out.
+- The archive Composer installs holds only `src`, `composer.json`, the license, the readme and the changelog.
 
 ### Fixed
-- `style()` takes a size of 1, which bacon accepts, and rejects a size of 0 for `dot` and `round` when it is called, where bacon failed later in `generate()` ([upstream #291](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/291)). `style('square', 0)` is still accepted.
+- `style()` accepts a size of 1, and rejects a size of 0 for `dot` and `round` as soon as it is called, where bacon failed later in `generate()` ([upstream #291](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/291)).
 
 ### Documentation
-- The e-mail example casts the QrCode to a string: since 4.1, `generate()` returns an `HtmlString` with Laravel, and `embedData()` only takes a string ([upstream #284](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/284), [#297](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/297)).
+- The e-mail example casts the QrCode to a string, which `embedData()` requires ([upstream #284](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/284), [#297](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/297)).
 - An `svg` QrCode resizes with CSS, through its `viewBox` ([upstream #230](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/230)).
 
 ### Thanks
-[adrum](https://github.com/adrum), [muarachmann](https://github.com/muarachmann) and [DonCamillo11](https://github.com/DonCamillo11), whose upstream pull requests ([#258](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/258), [#202](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/202), [#291](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/291)) proposed the custom styles and eyes, the calendar event and the bounds of `style()`; and [bilogic](https://github.com/bilogic), who described in upstream #192 how to clear the modules under a logo.
+[adrum](https://github.com/adrum) ([#258](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/258)), [muarachmann](https://github.com/muarachmann) ([#202](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/202)) and [DonCamillo11](https://github.com/DonCamillo11) ([#291](https://github.com/SimpleSoftwareIO/simple-qrcode/pull/291)), whose upstream pull requests proposed the custom styles and eyes, the calendar event and the bounds of `style()`; and [bilogic](https://github.com/bilogic), who described how to clear the modules under a logo ([upstream #192](https://github.com/SimpleSoftwareIO/simple-qrcode/issues/192)).
 
 ## 4.4.0 (2026-11-13)
 
