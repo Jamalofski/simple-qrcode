@@ -7,14 +7,16 @@ numbers continued from upstream (4.3.0 first). Never rename the namespace or bre
 a 4.x release: that is what made every earlier fork fail.
 
 Context: issue SimpleSoftwareIO/simple-qrcode#332 (24/10/2026) offered to take over the
-original package; no answer after three weeks, hence this fork (13/11/2026). If the
-maintainers answer, the goal is still to get the original name marked abandoned on Packagist
-in favour of this fork, or transferred.
+original package; no answer after three weeks, hence this fork (13/11/2026). On 14/12/2026
+the original authors archived the upstream repository, closed its issues and pull requests,
+and marked `simplesoftwareio/simple-qrcode` abandoned on Packagist in favour of their new
+`defectivecode/qrcode` 5 (namespace `DefectiveCode\QrCode`, 64-bit PHP 8.5+, Laravel 12+,
+no Bacon). This fork is the drop-in 4.x line for the code that stays on 4.x.
 
 ## Rules
 
-- The upstream repository and its issues are someone else's project: nothing is posted there
-  (comment, PR, issue) without Jamal's explicit go on the exact text.
+- The upstream repository and `DefectiveCode/qrcode` are someone else's projects: nothing is
+  posted there (comment, PR, issue) without Jamal's explicit go on the exact text.
 - Publishing (making the repository public, registering on Packagist, tagging a release) is a
   separate, explicit go from Jamal.
 - No link to `simplesoftware.io` anywhere except the original copyright line of `LICENSE`: the

@@ -3,7 +3,7 @@ Simple QrCode
 
 **QR codes for Laravel, and for any PHP 8.2+ project.** Logos, colors, gradients, dots, rounded and pointy eyes, in `svg`, `png`, `webp` or `eps`, with ready-made codes for Wi-Fi, payments, e-mails and calendar events.
 
-The maintained successor of [simplesoftwareio/simple-qrcode](https://github.com/SimpleSoftwareIO/simple-qrcode): same namespace, same facade, same API. Swap the package, keep your code.
+The maintained 4.x line of [simplesoftwareio/simple-qrcode](https://github.com/SimpleSoftwareIO/simple-qrcode): same namespace, same facade, same API. Swap the package, keep your code.
 
 [![Latest version](https://img.shields.io/packagist/v/jamalofski/simple-qrcode)](https://packagist.org/packages/jamalofski/simple-qrcode)
 ![PHP 8.2 to 8.6](https://img.shields.io/badge/PHP-8.2%20to%208.6-777bb4)
@@ -41,7 +41,7 @@ Each one with `size(400)->margin(1)`, in `svg`. Every code above scans.
 
 ## Why this fork
 
-The original package has had no release since 4.2.0 (February 2021). It requires `bacon/bacon-qr-code` ^2, while `laravel/fortify` requires ^3: it can no longer be installed next to Fortify or the official Laravel starter kits. This fork fixes that, and keeps going.
+The original repository is archived. Its last release, 4.2.0 (February 2021), requires `bacon/bacon-qr-code` ^2, while `laravel/fortify` requires ^3: it cannot be installed next to Fortify or the official Laravel starter kits. Its authors now publish [defectivecode/qrcode](https://github.com/DefectiveCode/qrcode), a version 5 under a new namespace that needs 64-bit PHP 8.5 or later. This fork keeps 4.x going for the code that stays on it.
 
 - **Installs where the original cannot.** `bacon/bacon-qr-code` ^3, PHP 8.2 to 8.6, Laravel 11 to 13, each supported combination tested.
 - **A drop-in replacement.** Same namespace (`SimpleSoftwareIO\QrCode`), same `QrCode` facade, same API. It declares `replace` for `simplesoftwareio/simple-qrcode`, so packages that depend on the original name keep working, and its version numbers continue from the original.
